@@ -67,16 +67,27 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
       data: { full_name: parsed.data.fullName, accepted_terms: "true" },
     },
   });
-  if (error && error.code === "weak_password") {
-    return { status: "error", message: "Escolha uma senha mais forte.", fieldErrors: { password: "Senha considerada fraca pelo provedor." }, data: keep };
-  }
-  if (error && error.status !== 422 && error.code !== "user_already_exists") {
+  if (error) {
+    if (error.code === "weak_password") {
+      return { status: "error", message: "Escolha uma senha mais forte.", fieldErrors: { password: "Senha considerada fraca pelo provedor." }, data: keep };
+    }
+    if (error.code === "user_already_exists" || error.code === "email_exists") {
+      return {
+        status: "error",
+        message: "Este e-mail já está cadastrado. Entre com sua senha ou use “Esqueci minha senha”.",
+        fieldErrors: { email: "Já existe uma conta com este e-mail." },
+        data: keep,
+      };
+    }
+    if (error.code === "email_address_invalid") {
+      return { status: "error", message: "Revise os campos destacados.", fieldErrors: { email: "Informe um e-mail válido." }, data: keep };
+    }
     console.error("[utopy:signup]", error.code);
     return { status: "error", message: "Não foi possível concluir o cadastro agora. Tente novamente em instantes.", data: keep };
   }
-  // Confirmação de e-mail desativada no Supabase: a sessão já vem criada, entra direto.
-  if (!error && data.session) redirect("/cidadao");
-  // Mesma resposta para e-mail novo ou já cadastrado (evita enumeração).
+  // Confirmação de e-mail desativada no Supabase: a sessão já vem criada e a pessoa entra direto.
+  if (data.session) redirect("/cidadao");
+  // Fallback: se a confirmação for reativada no Supabase, orienta a pessoa a abrir o link enviado.
   redirect(`/verificar-email?email=${encodeURIComponent(parsed.data.email)}`);
 }
 

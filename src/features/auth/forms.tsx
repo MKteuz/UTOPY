@@ -66,7 +66,7 @@ export function SignUpForm({ disabled, requiresApproval }: { disabled?: boolean;
       <TextField id="fullName" name="fullName" label="Nome completo" autoComplete="name" defaultValue={state.data?.fullName} error={state.fieldErrors?.fullName} disabled={disabled}
         hint="Em propostas públicas aparece só o seu primeiro nome ou o nome de exibição que você escolher." />
       <TextField id="email" name="email" type="email" label="E-mail" autoComplete="email" inputMode="email" defaultValue={state.data?.email} error={state.fieldErrors?.email} disabled={disabled}
-        hint="Enviaremos um link de confirmação." />
+        hint="É com ele que você vai entrar na Utopy." />
       <PasswordField id="password" name="password" label="Senha" autoComplete="new-password" error={state.fieldErrors?.password} hint={<PasswordRules value={pw} />} />
       <PasswordField id="confirmPassword" name="confirmPassword" label="Confirme a senha" autoComplete="new-password" error={state.fieldErrors?.confirmPassword} />
       <div className="field">
