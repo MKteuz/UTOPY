@@ -58,7 +58,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   const block = limited("signup", await clientKey("ip"), 5);
   if (block) return { ...block, data: keep };
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -74,6 +74,8 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     console.error("[utopy:signup]", error.code);
     return { status: "error", message: "Não foi possível concluir o cadastro agora. Tente novamente em instantes.", data: keep };
   }
+  // Confirmação de e-mail desativada no Supabase: a sessão já vem criada, entra direto.
+  if (!error && data.session) redirect("/cidadao");
   // Mesma resposta para e-mail novo ou já cadastrado (evita enumeração).
   redirect(`/verificar-email?email=${encodeURIComponent(parsed.data.email)}`);
 }
