@@ -8,7 +8,7 @@ import { safeRedirectPath } from "@/lib/security/redirect";
 
 export const metadata: Metadata = { title: "Entrar" };
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; perfil?: string; erro?: string }> }) {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; perfil?: string; erro?: string; confirmado?: string }> }) {
   const sp = await searchParams;
   const profile = sp.perfil === "equipe" ? "equipe" : "cidadao";
   const configured = isSupabaseConfigured();
@@ -25,6 +25,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       </nav>
       {!configured && <AuthSetupNotice />}
       {sp.erro === "link" && <Alert tone="danger" live>O link expirou ou já foi usado. Solicite um novo.</Alert>}
+      {sp.confirmado === "1" && <Alert tone="success" live>E-mail confirmado! Entre com seu e-mail e senha.</Alert>}
       <SignInForm next={next} profile={profile} disabled={!configured} />
       {profile === "equipe" ? (
         <p className="auth-foot">Não existe cadastro público para servidores. O acesso é criado por um administrador autorizado e enviado por convite ao seu e-mail.</p>
