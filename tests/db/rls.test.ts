@@ -229,3 +229,44 @@ describe("paridade de regras TypeScript × SQL", () => {
     }
   });
 });
+
+describe("fragilidades corrigidas", () => {
+  it("I1: voto não pode apontar para opção de outra enquete (voto múltiplo)", async () => {
+    const poll = async (t: string) => (await db.query("insert into public.polls (title, status, created_by) values ($1, 'published', $2) returning id", [t, ids.Comunicador])).rows[0].id as string;
+    const pollA = await poll("Enquete A de teste");
+    const pollB = await poll("Enquete B de teste");
+    const optB = (await db.query("insert into public.poll_options (poll_id, label) values ($1, 'Opção B') returning id", [pollB])).rows[0].id;
+    await expectDenied(as(db, ids.Ana!, (q) => q("insert into public.poll_votes (poll_id, option_id, citizen_id) values ($1, $2, $3)", [pollA, optB, ids.Ana])));
+    // voto legítimo continua funcionando
+    await as(db, ids.Ana!, (q) => q("insert into public.poll_votes (poll_id, option_id, citizen_id) values ($1, $2, $3)", [pollB, optB, ids.Ana]));
+  });
+
+  it("I2: atualização em rascunho de obra publicada não é pública; publicar exige works.publish", async () => {
+    const pub = (await db.query("insert into public.works (title, description, department_id, source_reference, created_by, publication_status) values ('Obra publicada', 'desc', $1, 'fixture', $2, 'published') returning id", [ids.obras, ids.AtendObras])).rows[0].id;
+    const draft = (await db.query("insert into public.works (title, description, department_id, source_reference, created_by) values ('Obra em rascunho', 'desc', $1, 'fixture', $2) returning id", [ids.obras, ids.AtendObras])).rows[0].id;
+    await db.query("insert into public.work_updates (work_id, title, body, occurred_on, source_reference, author_id) values ($1, 'Rascunho interno', 'texto', current_date, 'fixture', $2)", [pub, ids.AtendObras]);
+    expect(await as(db, "anon", async (q) => (await q("select id from public.work_updates where work_id = $1", [pub])).rowCount)).toBe(0);
+    // works_infrastructure tem works.manage mas não works.publish
+    await expectDenied(as(db, ids.AtendObras!, (q) => q("insert into public.work_updates (work_id, title, body, occurred_on, source_reference, author_id, publication_status) values ($1, 'Publicada sem permissão', 'texto', current_date, 'f', $2, 'published')", [draft, ids.AtendObras])));
+    // rascunho em obra já publicada deve ser permitido para quem gere a obra
+    await as(db, ids.AtendObras!, (q) => q("insert into public.work_updates (work_id, title, body, occurred_on, source_reference, author_id) values ($1, 'Novo rascunho', 'texto', current_date, 'f', $2)", [pub, ids.AtendObras]));
+  });
+
+  it("I3: arquivo de documento restrito não é legível por qualquer servidor", async () => {
+    await db.query("insert into public.documents (title, doc_type, origin, department_id, visibility, storage_bucket, storage_path, responsible_id) values ('Doc restrito', 'report', 'fixture', $1, 'restricted', 'internal-documents', '2026/restrito.pdf', $2)", [ids.obras, ids.Admin]);
+    await db.query("insert into public.documents (title, doc_type, origin, department_id, visibility, storage_bucket, storage_path, responsible_id) values ('Doc interno', 'report', 'fixture', $1, 'internal', 'internal-documents', '2026/interno.pdf', $2)", [ids.obras, ids.Admin]);
+    await db.query("insert into storage.objects (bucket_id, name, owner) values ('internal-documents', '2026/restrito.pdf', $1), ('internal-documents', '2026/interno.pdf', $1)", [ids.Admin]);
+    const seen = await as(db, ids.AtendSaude!, async (q) => (await q("select name from storage.objects where bucket_id = 'internal-documents' order by name")).rows.map((r) => r.name));
+    expect(seen).toEqual(["2026/interno.pdf"]);
+    expect(await as(db, ids.Admin!, async (q) => (await q("select name from storage.objects where bucket_id = 'internal-documents'")).rowCount)).toBe(2);
+  });
+
+  it("I7: cidadão não troca a categoria do rascunho por uma inativa", async () => {
+    const draft = await asCommit(db, ids.Bruno!, async (q) => (await q("insert into public.service_requests (kind, category_id, citizen_id, title, description) values ('service_request', $1, $2, 'Rascunho do Bruno', 'Descrição longa o suficiente para o teste.') returning id", [ids.catSaude, ids.Bruno])).rows[0].id as string);
+    await expectDenied(as(db, ids.Bruno!, (q) => q("update public.service_requests set category_id = $1 where id = $2", [ids.catInativa, draft])));
+    await expectDenied(as(db, ids.Bruno!, (q) => q("update public.service_requests set category_id = $1 where id = $2", [ids.catObras, draft])));
+    await expectDenied(as(db, ids.Bruno!, (q) => q("update public.service_requests set school_id = $1 where id = $2", [ids.escola, draft])));
+    // editar o conteúdo do próprio rascunho continua permitido
+    await as(db, ids.Bruno!, (q) => q("update public.service_requests set title = 'Título revisado' where id = $1", [draft]));
+  });
+});
