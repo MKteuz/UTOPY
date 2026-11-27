@@ -83,14 +83,15 @@ export const listActiveSchedulableServices = () =>
   runList<{ id: string; name: string; description: string | null; requirements: string | null; cancellation_min_hours: number | null }>((db) =>
     db.from("schedulable_services").select("id, name, description, requirements, cancellation_min_hours").eq("is_active", true).order("name"));
 
-export const listPublicProposals = (opts: { topic?: string; sort?: "recent" | "supports"; page?: number; pageSize?: number } = {}) => {
+export const listPublicProposals = (opts: { topic?: string; sort?: "recent" | "supports"; page?: number; pageSize?: number; lookahead?: boolean } = {}) => {
   const pageSize = opts.pageSize ?? 10;
   const from = ((opts.page ?? 1) - 1) * pageSize;
   return runList<ProposalRow>((db) => {
     let q = db.from("public_proposals").select("*");
     if (opts.topic) q = q.eq("topic_id", opts.topic);
     q = opts.sort === "supports" ? q.order("support_count", { ascending: false }) : q.order("created_at", { ascending: false });
-    return q.range(from, from + pageSize - 1);
+    // lookahead: lê 1 item além da página só para saber se existe próxima.
+    return q.range(from, from + pageSize - (opts.lookahead ? 0 : 1));
   });
 };
 

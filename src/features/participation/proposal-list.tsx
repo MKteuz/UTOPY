@@ -15,7 +15,7 @@ export async function ProposalBrowser({ basePath, topic, sort, page, renderActio
   renderActions?: (p: ProposalRow) => ReactNode;
 }) {
   const topicId = topic && /^[0-9a-f-]{36}$/i.test(topic) ? topic : undefined;
-  const [topics, proposals] = await Promise.all([listProposalTopics(), listPublicProposals({ topic: topicId, sort, page, pageSize: PAGE_SIZE + 1 })]);
+  const [topics, proposals] = await Promise.all([listProposalTopics(), listPublicProposals({ topic: topicId, sort, page, pageSize: PAGE_SIZE, lookahead: true })]);
   const href = (q: Record<string, string | undefined>) => {
     const sp = new URLSearchParams();
     const merged = { tema: topicId, ordem: sort === "supports" ? "apoios" : undefined, pagina: undefined, ...q };
