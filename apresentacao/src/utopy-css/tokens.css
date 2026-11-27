@@ -1,0 +1,210 @@
+/* Copiado de src/styles/tokens.css do Utopy (convertido para a tela do dispositivo). */
+/* ═══════════════════════════════════════════════════════════════════════
+   Utopy · Tokens
+   Identidade "oliva e sálvia" preservada do protótipo. Tokens de marca (--g*, --s300…)
+   alimentam tokens semânticos, que são os ÚNICOS usados pelos componentes.
+   Tema escuro: oliva/carvão/sálvia (original). Tema claro: papel quente + verdes da marca.
+   Ajuste documentado (docs/design-system.md): no tema claro o primário é o verde profundo
+   --g800, pois sálvia (#8EB69B) sobre papel claro não atinge contraste de componente.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Marca */
+  --g950: #051f20;
+  --g900: #0b2b26;
+  --g800: #163832;
+  --g700: #235347;
+  --s300: #8eb69b;
+  --m100: #daf1de;
+  --olive: #4a534c;
+  --olive-hi: #576058;
+  --olive-lo: #3e4640;
+  --char: #262a27;
+  --char-2: #303531;
+  --char-3: #1c1f1d;
+  --sage-hi: #a4c7ae;
+  --sage-mid: #566c5a;
+  --cream: #e9e7df;
+  --cream-2: #c9ccc2;
+  --on-sage: #1f2621;
+
+  /* Tipografia */
+  --font-display: "Outfit", "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: "Schibsted Grotesk", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.6rem, 1.25rem + 1.2vw, 2.125rem);
+  --text-3xl: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --text-hero: clamp(2.4rem, 1.3rem + 4.4vw, 4.6rem);
+
+  /* Forma — três famílias de raio: tag 8, card 18, controle pílula */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 26px;
+  --r-pill: 999px;
+
+  /* Espaço */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --content-max: 1240px;
+  --sidebar-w: 264px;
+  --topbar-h: 64px;
+  --tap: 44px;
+
+  /* Movimento */
+  --d-1: 120ms;
+  --d-2: 200ms;
+  --d-3: 320ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ── Tema claro ─────────────────────────────────────────────────────── */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #ecebe5;
+  --surface: #f9f8f4;
+  --surface-raised: #ffffff;
+  --surface-muted: #e3e2db;
+  --surface-sunken: #dddcd4;
+  --surface-inverse: var(--g800);
+  --on-inverse: #eef4ef;
+  --on-inverse-2: #b9cdbf;
+
+  --text-primary: #1a1d1b;
+  --text-secondary: #3f4641;
+  --text-muted: #5a625c;
+  --text-disabled: #8a908a;
+
+  --border: #d6d5cd;
+  --border-strong: #a9aba2;
+  --focus-ring: var(--g700);
+
+  --primary: var(--g800);
+  --primary-hover: var(--g900);
+  --primary-foreground: var(--m100);
+  --accent: var(--s300);
+  --accent-soft: #d8e7dc;
+  --accent-foreground: var(--on-sage);
+
+  --success: #2c6a45;
+  --success-soft: #d9eadd;
+  --warning: #855a10;
+  --warning-soft: #f2e5c8;
+  --danger: #a13c28;
+  --danger-soft: #f5dcd4;
+  --info: #2b5a6d;
+  --info-soft: #d7e6eb;
+  --neutral-soft: #e3e2db;
+
+  --overlay: rgb(20 24 21 / 0.42);
+  --shadow-sm: 0 1px 2px rgb(22 32 26 / 0.06);
+  --shadow-md: 0 10px 30px -14px rgb(22 32 26 / 0.22);
+  --shadow-lg: 0 24px 60px -24px rgb(22 32 26 / 0.32);
+
+  --chart-1: var(--g800);
+  --chart-2: #6f9a7c;
+  --chart-3: #b7c9a8;
+  --chart-grid: #d6d5cd;
+}
+
+/* ── Tema escuro (oliva) ────────────────────────────────────────────── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: var(--olive);
+  --surface: var(--char);
+  --surface-raised: var(--char-2);
+  --surface-muted: var(--olive-lo);
+  --surface-sunken: var(--char-3);
+  --surface-inverse: var(--char-3);
+  --on-inverse: var(--cream);
+  --on-inverse-2: var(--cream-2);
+
+  --text-primary: var(--cream);
+  --text-secondary: #d7d8cf;
+  --text-muted: var(--cream-2);
+  --text-disabled: #8f968c;
+
+  --border: rgb(233 231 223 / 0.12);
+  --border-strong: rgb(233 231 223 / 0.3);
+  --focus-ring: var(--sage-hi);
+
+  --primary: var(--s300);
+  --primary-hover: var(--sage-hi);
+  --primary-foreground: var(--on-sage);
+  --accent: var(--s300);
+  --accent-soft: #34423a;
+  --accent-foreground: var(--on-sage);
+
+  --success: #a9d1b3;
+  --success-soft: #2e3b32;
+  --warning: #e8c785;
+  --warning-soft: #3d3627;
+  --danger: #f2a898;
+  --danger-soft: #3f2d29;
+  --info: #a7c9d6;
+  --info-soft: #2a373b;
+  --neutral-soft: #3a403b;
+
+  --overlay: rgb(10 12 11 / 0.6);
+  --shadow-sm: none;
+  --shadow-md: 0 12px 32px -18px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 24px 56px -28px rgb(0 0 0 / 0.6);
+
+  --chart-1: var(--s300);
+  --chart-2: #6f8d76;
+  --chart-3: #c9ccc2;
+  --chart-grid: rgb(233 231 223 / 0.12);
+}
+
+/* Primeira visita sem preferência salva: segue o sistema (o script de tema define data-theme antes da pintura;
+   este bloco cobre navegadores sem JavaScript). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --background: var(--olive);
+    --surface: var(--char);
+    --surface-raised: var(--char-2);
+    --surface-muted: var(--olive-lo);
+    --surface-sunken: var(--char-3);
+    --surface-inverse: var(--char-3);
+    --on-inverse: var(--cream);
+    --on-inverse-2: var(--cream-2);
+    --text-primary: var(--cream);
+    --text-secondary: #d7d8cf;
+    --text-muted: var(--cream-2);
+    --text-disabled: #8f968c;
+    --border: rgb(233 231 223 / 0.12);
+    --border-strong: rgb(233 231 223 / 0.3);
+    --focus-ring: var(--sage-hi);
+    --primary: var(--s300);
+    --primary-hover: var(--sage-hi);
+    --primary-foreground: var(--on-sage);
+    --accent-soft: #34423a;
+    --success: #a9d1b3;
+    --success-soft: #2e3b32;
+    --warning: #e8c785;
+    --warning-soft: #3d3627;
+    --danger: #f2a898;
+    --danger-soft: #3f2d29;
+    --info: #a7c9d6;
+    --info-soft: #2a373b;
+    --neutral-soft: #3a403b;
+    --overlay: rgb(10 12 11 / 0.6);
+  }
+}
