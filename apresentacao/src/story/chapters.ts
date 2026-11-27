@@ -42,7 +42,7 @@ const desktopClose = (o: Partial<Shot> = {}): Shot =>
 
 const mobileClose = (lay: Lay, o: Partial<Shot> = {}): Shot =>
   base({ cam: [0, 0, lay.portrait ? 4.6 : 3.1], look: [0, 0, 0], fit: 1.0,
-    L: dev([-3.4, 0.1, -3.2], [0, 0.6, 0], 0.85), P: dev([0, 0, 0]), ...o });
+    L: dev([4.4, 0.1, -4.2], [0, -0.6, 0], 0.8), P: dev([0, 0, 0]), ...o });
 
 const WIZARD: ScreenKey[] = ["wizard-0", "wizard-1", "wizard-2", "wizard-3", "wizard-3", "wizard-sent", "protocolo"];
 export const FLOW_STEPS = [
@@ -106,7 +106,7 @@ export const CHAPTERS: Chapter[] = [
         [1.1, desktopClose()],
         [1.4, desktopClose({ lsc: 380 })],
         [1.95, base({ cam: [0.4, 0.5, 6.4], look: [0.3, 0, 0], fit: 3,
-          L: dev([-2.6, 0.1, -2.8], [0, 0.55, 0], 0.9), P: dev([0.35, 0, 1.0], [0.1, -2.6, 0.08]) })],
+          L: dev([3.4, 0.1, -3.6], [0, -0.55, 0], 0.85), P: dev([0.35, 0, 1.0], [0.1, -2.6, 0.08]) })],
         [2.6, mobileClose(lay)],
         [2.95, mobileClose(lay, { psc: 520 })],
         [3.8, compare(lay)],
@@ -138,7 +138,7 @@ export const CHAPTERS: Chapter[] = [
         cam: lay.portrait ? [0, -0.2, 5.8] : [lerp(0.2, 0.8, k), lerp(0.3, 0.15, k), lerp(6.0, 4.6, k)],
         look: lay.portrait ? [0, -0.35, 0] : [lerp(0.45, 1.0, k), 0, 0],
         fit: lay.portrait ? 1.2 : 3.6,
-        L: dev([-3.4, -0.2, -3.4], [0, 0.65, 0], 0.8),
+        L: dev([-6.2, -0.6, -6.5], [0, 0.65, 0], 0.7),
         P: dev([px, lay.portrait ? -0.35 : 0, 0], [lerp(0.06, -0.02, k), lerp(-0.42, 0.18, k), 0], 1.05),
         ls: "protocolo", ps: "protocolo", psc: lerp(0, 300, range(t, 0.6, 2.6)),
       });
@@ -157,7 +157,7 @@ export const CHAPTERS: Chapter[] = [
         cam: lay.portrait ? [0, -0.4, 5.6] : [0.35, 0.15, 4.7],
         look: lay.portrait ? [0, -0.45, 0] : [0.6, 0, 0],
         fit: lay.portrait ? 1.2 : 3.2,
-        L: dev([-3.6, -0.3, -4], [0, 0.7, 0], 0.7),
+        L: dev([-6.2, -0.6, -6.5], [0, 0.7, 0], 0.7),
         P: dev([px, lay.portrait ? -0.45 : 0, 0.3], [0.04, -0.2, 0], 1.05),
         ls: "home", ps: key, psc: s.module ? 0 : lerp(0, 120, range(local, 0.45, 1)),
       });
@@ -169,11 +169,11 @@ export const CHAPTERS: Chapter[] = [
       [0, compare(lay, { ls: "participacao", ps: "proposta" })],
       [1.4, lay.portrait
         ? mobileClose(lay, { ps: "proposta", cam: [0, -0.1, 4.4] })
-        : base({ cam: [1.7, 0.1, 4.2], look: [1.85, -0.05, 0.6], fit: 1.4, L: dev([-1.3, 0, -0.6], [0, 0.35, 0]),
+        : base({ cam: [1.7, 0.1, 4.2], look: [1.85, -0.05, 0.6], fit: 1.4, L: dev([-3.0, 0, -2.8], [0, 0.45, 0], 0.85),
             P: dev([1.95, -0.1, 0.6], [0, -0.12, 0]), ls: "participacao", ps: "proposta" })],
       [2.6, lay.portrait
         ? mobileClose(lay, { ps: "proposta", cam: [0, -0.1, 4.4], psc: 180 })
-        : base({ cam: [1.7, 0.1, 4.2], look: [1.85, -0.05, 0.6], fit: 1.4, L: dev([-1.3, 0, -0.6], [0, 0.35, 0]),
+        : base({ cam: [1.7, 0.1, 4.2], look: [1.85, -0.05, 0.6], fit: 1.4, L: dev([-3.0, 0, -2.8], [0, 0.45, 0], 0.85),
             P: dev([1.95, -0.1, 0.6], [0, -0.12, 0]), ls: "participacao", ps: "proposta", psc: 180 })],
       [3.4, compare(lay, { ls: "participacao", ps: "proposta", psc: 180 })],
     ]),
