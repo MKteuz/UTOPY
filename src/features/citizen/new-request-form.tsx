@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { formatBytes } from "@/lib/formatting";
 import { REQUEST_KIND_LABEL, type RequestKind } from "@/domain/requests";
 import { createRequestAction } from "@/server/actions/citizen";
+import { blocksImplicitSubmit } from "./request-form-keys";
 
 type Category = { id: string; kind: string; name: string; description: string | null; accepts_attachments: boolean; accepts_location: boolean };
 const STEPS = ["Serviço", "Detalhes", "Local e anexos", "Revisão"] as const;
@@ -86,7 +87,8 @@ export function NewRequestForm({ categories, schools, kind, preselected, channel
   const goto = (n: number) => { if (n < step || validate(step)) { setStep(n); requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("[data-step-title]")?.focus()); } };
 
   return (
-    <form ref={formRef} action={action} className="panel stack" noValidate encType="multipart/form-data">
+    <form ref={formRef} action={action} className="panel stack" noValidate encType="multipart/form-data"
+      onKeyDown={(e) => { if (blocksImplicitSubmit({ key: e.key, step, tagName: (e.target as HTMLElement).tagName })) e.preventDefault(); }}>
       <ol className="steps" aria-label="Etapas">
         {STEPS.map((s, i) => (<li key={s} aria-current={i === step ? "step" : undefined} data-done={i < step ? "true" : undefined}>{s}</li>))}
       </ol>
