@@ -4,5 +4,5 @@
 
 -- Temas da participação cidadã (mesmas categorias temáticas do protótipo original).
 insert into public.proposal_topics (name) values
-  ('Infraestrutura'), ('Saúde'), ('Educação'), ('Meio ambiente'), ('Mobilidade'), ('Cultura'), ('Segurança urbana')
+  ('Infraestrutura'), ('Educação'), ('Saúde'), ('Meio ambiente'), ('Segurança'), ('Cultura'), ('Mobilidade'), ('Lazer')
 on conflict (name) do nothing;
