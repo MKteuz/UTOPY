@@ -70,7 +70,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding: 96px 6vw 110px; box-sizing: border-box;
   opacity: clamp(0, min(calc(var(--p, 0) * 9 + 1), calc((1 - var(--p, 0)) * 9)), 1); }
 .chapter:first-child .pin { opacity: clamp(0, calc((1 - var(--p, 0)) * 3), 1); }
-.chapter:last-child .pin { opacity: clamp(0, calc(var(--p, 0) * 6 + 1), 1); }
+.chapter:last-child .pin { opacity: clamp(0, calc(var(--p, 0) * 6 + 1), 1); align-items: flex-start; padding-top: 15vh; }
 .copy { max-width: 31rem; pointer-events: auto; }
 .side-right .pin { justify-content: flex-end; }
 .side-center .pin { justify-content: center; text-align: center; }
@@ -214,10 +214,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .menu small { font-size: 0.74rem; color: var(--ink-3); }
 
 /* Tela vertical / estreita: texto embaixo, sobre um véu para legibilidade */
+/* Em telas largas, o texto lateral ganha um véu discreto para nunca perder leitura sobre as telas claras */
+.side-left .copy, .side-right .copy { padding: 26px 28px; margin: -26px -28px; border-radius: 28px;
+  background: radial-gradient(120% 100% at 30% 50%, rgba(4, 16, 14, 0.62), rgba(4, 16, 14, 0.25) 70%, transparent); }
+
 @media (max-aspect-ratio: 1/1), (max-width: 820px) {
   .pin { align-items: flex-end; padding: 80px 5vw 92px; }
   .side-right .pin, .side-left .pin { justify-content: flex-start; }
-  .side-left .copy, .side-right .copy { max-width: none; width: 100%; max-height: 52svh; overflow: auto; padding: 18px; border-radius: 22px;
+  .side-left .copy, .side-right .copy { max-width: none; width: 100%; max-height: 42svh; overflow: auto; padding: 18px; margin: 0; border-radius: 22px;
     background: linear-gradient(180deg, rgba(5, 18, 16, 0.55), rgba(5, 18, 16, 0.86)); backdrop-filter: blur(10px); border: 1px solid var(--line); }
   .side-left .h-lg, .side-right .h-lg { font-size: clamp(1.6rem, 6.8vw, 2.3rem); }
   .side-left .sub, .side-right .sub { font-size: 0.93rem; margin-bottom: 14px; }

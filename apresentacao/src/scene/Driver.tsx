@@ -21,11 +21,26 @@ const CARD_ANCHORS: [number, number, number][] = [[-2.7, 1.45, 0.5], [2.75, 1.5,
 const CARD_ANCHORS_PORTRAIT: [number, number, number][] = [[-0.95, 2.5, 0.6], [0.95, 2.35, 0.7], [-1.05, -1.4, 1.2], [1.05, -1.55, 1.3], [-0.9, -2.6, 1.6], [0.9, -2.75, 1.7]];
 const RING_COUNT = 10;
 
+/**
+ * Deslocamento do quadro (fração da tela) para afastar os aparelhos do bloco de texto de cada capítulo.
+ * x > 0 move o conteúdo 3D para a direita; y > 0 move para cima. Aplicado com setViewOffset,
+ * então as telas e os cartões projetados acompanham automaticamente.
+ */
+const OFFSET_WIDE: Record<string, [number, number]> = {
+  "o-que-e": [0, -0.12], experiencia: [0.15, 0], protocolos: [0.05, 0], participacao: [0.12, 0],
+  confianca: [-0.15, 0], resumo: [0, -0.1], final: [0, -0.2],
+};
+const OFFSET_TALL: Record<string, [number, number]> = {
+  "o-que-e": [0, -0.1], experiencia: [0, 0.22], servicos: [0, 0.22], protocolos: [0, 0.22], informacao: [0, 0.22],
+  participacao: [0, 0.22], confianca: [0, 0.22], final: [0, -0.16],
+};
+
 export function Driver({ laptop, lid, phone }: {
   laptop: RefObject<THREE.Group | null>; lid: RefObject<THREE.Group | null>; phone: RefObject<THREE.Group | null>;
 }) {
   const { camera, size } = useThree();
   const cur = useRef<number[] | null>(null);
+  const off = useRef<[number, number]>([0, 0]);
   // Giro do celular ao trocar de tela no capítulo 6: a tela troca na metade, de costas para a câmera.
   const flip = useRef<{ start: number; to: import("../lib/store").ScreenKey } | null>(null);
   const shownPs = useRef<import("../lib/store").ScreenKey>("home");
@@ -70,6 +85,10 @@ export function Driver({ laptop, lid, phone }: {
     cam.fov = FOV;
     cam.position.copy(camP);
     cam.lookAt(look);
+    const og = (lay.portrait ? OFFSET_TALL : OFFSET_WIDE)[ch.id] ?? [0, 0];
+    off.current[0] = s.reducedMotion ? og[0] : damp(off.current[0], og[0], 3, dt);
+    off.current[1] = s.reducedMotion ? og[1] : damp(off.current[1], og[1], 3, dt);
+    cam.setViewOffset(size.width, size.height, -off.current[0] * size.width, off.current[1] * size.height, size.width, size.height);
     cam.updateProjectionMatrix();
 
     const fl = Math.sin(live.time * 0.9) * 0.035 * idle;

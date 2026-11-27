@@ -41,7 +41,7 @@ const desktopClose = (o: Partial<Shot> = {}): Shot =>
   base({ ...LAPTOP_CLOSE, L: L_CENTER, P: dev([3.8, -0.5, 0.4], [0, -0.6, 0], 0.9), ...o });
 
 const mobileClose = (lay: Lay, o: Partial<Shot> = {}): Shot =>
-  base({ cam: [0, 0, lay.portrait ? 3.6 : 3.1], look: [0, 0, 0], fit: 1.0,
+  base({ cam: [0, 0, lay.portrait ? 4.6 : 3.1], look: [0, 0, 0], fit: 1.0,
     L: dev([-3.4, 0.1, -3.2], [0, 0.6, 0], 0.85), P: dev([0, 0, 0]), ...o });
 
 const WIZARD: ScreenKey[] = ["wizard-0", "wizard-1", "wizard-2", "wizard-3", "wizard-3", "wizard-sent", "protocolo"];
@@ -135,7 +135,7 @@ export const CHAPTERS: Chapter[] = [
       const k = range(t, 0, 3.8);
       const px = lay.portrait ? 0 : 1.35;
       return base({
-        cam: lay.portrait ? [0, -0.2, 4.6] : [lerp(0.2, 0.8, k), lerp(0.3, 0.15, k), lerp(6.0, 4.6, k)],
+        cam: lay.portrait ? [0, -0.2, 5.8] : [lerp(0.2, 0.8, k), lerp(0.3, 0.15, k), lerp(6.0, 4.6, k)],
         look: lay.portrait ? [0, -0.35, 0] : [lerp(0.45, 1.0, k), 0, 0],
         fit: lay.portrait ? 1.2 : 3.6,
         L: dev([-3.4, -0.2, -3.4], [0, 0.65, 0], 0.8),
@@ -154,7 +154,7 @@ export const CHAPTERS: Chapter[] = [
       const key = (s.module ?? INFO_MODULES[i].key) as ScreenKey;
       const px = lay.portrait ? 0 : 0.85;
       return base({
-        cam: lay.portrait ? [0, -0.4, 4.3] : [0.35, 0.15, 4.7],
+        cam: lay.portrait ? [0, -0.4, 5.6] : [0.35, 0.15, 4.7],
         look: lay.portrait ? [0, -0.45, 0] : [0.6, 0, 0],
         fit: lay.portrait ? 1.2 : 3.2,
         L: dev([-3.6, -0.3, -4], [0, 0.7, 0], 0.7),
@@ -168,11 +168,11 @@ export const CHAPTERS: Chapter[] = [
     shot: (t, lay) => seq(t, [
       [0, compare(lay, { ls: "participacao", ps: "proposta" })],
       [1.4, lay.portrait
-        ? mobileClose(lay, { ps: "proposta", cam: [0, -0.1, 3.4] })
+        ? mobileClose(lay, { ps: "proposta", cam: [0, -0.1, 4.4] })
         : base({ cam: [1.7, 0.1, 4.2], look: [1.85, -0.05, 0.6], fit: 1.4, L: dev([-1.3, 0, -0.6], [0, 0.35, 0]),
             P: dev([1.95, -0.1, 0.6], [0, -0.12, 0]), ls: "participacao", ps: "proposta" })],
       [2.6, lay.portrait
-        ? mobileClose(lay, { ps: "proposta", cam: [0, -0.1, 3.4], psc: 180 })
+        ? mobileClose(lay, { ps: "proposta", cam: [0, -0.1, 4.4], psc: 180 })
         : base({ cam: [1.7, 0.1, 4.2], look: [1.85, -0.05, 0.6], fit: 1.4, L: dev([-1.3, 0, -0.6], [0, 0.35, 0]),
             P: dev([1.95, -0.1, 0.6], [0, -0.12, 0]), ls: "participacao", ps: "proposta", psc: 180 })],
       [3.4, compare(lay, { ls: "participacao", ps: "proposta", psc: 180 })],
