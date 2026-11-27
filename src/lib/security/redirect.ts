@@ -9,7 +9,10 @@ export function safeRedirectPath(value: unknown, fallback = "/cidadao"): string 
   try {
     const u = new URL(value, "http://utopy.local");
     if (u.origin !== "http://utopy.local") return fallback;
-    return u.pathname + u.search;
+    const path = u.pathname + u.search;
+    // A normalização pode produzir "//host" (ex.: "/..//host"), que o navegador lê como outro domínio.
+    if (path.startsWith("//") || path.startsWith("/\\")) return fallback;
+    return path;
   } catch {
     return fallback;
   }

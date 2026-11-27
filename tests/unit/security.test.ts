@@ -13,8 +13,18 @@ describe("redirecionamento seguro", () => {
     ["javascript:alert(1)", "/cidadao"],
     ["/ok\r\nSet-Cookie: x", "/cidadao"],
     [undefined, "/cidadao"],
+    // Caminhos que só viram "//host" depois da normalização do URL
+    ["/..//evil.example", "/cidadao"],
+    ["/.//evil.example", "/cidadao"],
+    ["/a/../..//evil.example/x", "/cidadao"],
   ])("%s → %s", (input, expected) => {
     expect(safeRedirectPath(input)).toBe(expected);
+  });
+
+  it("nunca devolve caminho que o navegador leia como outro host", () => {
+    for (const v of ["/..//evil.example", "/.//evil.example", "/%2e%2e//evil.example"]) {
+      expect(new URL(safeRedirectPath(v), "https://utopy.vercel.app").host).toBe("utopy.vercel.app");
+    }
   });
 });
 
