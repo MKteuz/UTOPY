@@ -8,6 +8,7 @@ import { REQUEST_STATUSES } from "@/domain/requests";
 import { ROLES, type Permission } from "@/domain/permissions";
 import { publicEnv } from "@/lib/env/public";
 import { checkFile, sanitizeFileName } from "@/lib/security/files";
+import { optionalInt } from "@/lib/validation/optional-int";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { can, requireStaff } from "@/server/auth/guards";
@@ -141,15 +142,15 @@ export async function createUnitAction(_p: FormState, fd: FormData): Promise<For
 export async function createSchedulableServiceAction(_p: FormState, fd: FormData): Promise<FormState> {
   const r = parse(z.object({
     departmentId: uuid, name: txt(3, 120), description: z.string().trim().max(500).optional(), requirements: z.string().trim().max(500).optional(),
-    cancellationHours: z.union([z.coerce.number().int().min(0).max(720), z.literal("")]).optional(), windowDays: z.union([z.coerce.number().int().min(1).max(180), z.literal("")]).optional(),
+    cancellationHours: optionalInt(0, 720), windowDays: optionalInt(1, 180),
   }), fd);
   if (!r.success) return fail("Revise o serviço.", fieldErrors(r.error));
   const ctx = await staffCtx("appointments.manage", "/gestao/agendamentos");
   if (!ctx) return fail("Sem permissão.");
   const { error } = await ctx.db.from("schedulable_services").insert({
     department_id: r.data.departmentId, name: r.data.name, description: r.data.description || null, requirements: r.data.requirements || null,
-    cancellation_min_hours: r.data.cancellationHours === "" || r.data.cancellationHours === undefined ? null : r.data.cancellationHours,
-    booking_window_days: r.data.windowDays === "" || r.data.windowDays === undefined ? null : r.data.windowDays, is_active: false,
+    cancellation_min_hours: r.data.cancellationHours ?? null,
+    booking_window_days: r.data.windowDays ?? null, is_active: false,
   });
   if (error) return fail(dbMsg(error, "Não foi possível cadastrar."));
   revalidatePath("/gestao/agendamentos");
@@ -191,14 +192,14 @@ export async function createSlotsAction(_p: FormState, fd: FormData): Promise<Fo
 const workSchema = z.object({
   title: txt(5, 160), description: txt(10, 4000), departmentId: uuid, status: z.enum(["planned", "bidding", "in_progress", "paused", "completed", "cancelled"]),
   locationText: z.string().trim().max(200).optional(), sourceReference: txt(3, 300), budgetReference: z.string().trim().max(300).optional(),
-  progressPercent: z.union([z.coerce.number().int().min(0).max(100), z.literal("")]).optional(), progressCriteria: z.string().trim().max(300).optional(), progressSource: z.string().trim().max(300).optional(),
+  progressPercent: optionalInt(0, 100), progressCriteria: z.string().trim().max(300).optional(), progressSource: z.string().trim().max(300).optional(),
   publication: z.enum(["draft", "in_review", "published"]).default("draft"),
 });
 export async function createWorkAction(_p: FormState, fd: FormData): Promise<FormState> {
   const r = parse(workSchema, fd);
   if (!r.success) return fail("Revise a obra.", fieldErrors(r.error));
   const d = r.data;
-  const pct = d.progressPercent === "" || d.progressPercent === undefined ? null : d.progressPercent;
+  const pct = d.progressPercent ?? null;
   if (pct !== null && (!d.progressCriteria || !d.progressSource)) return fail("Percentual exige critério e fonte.", { progressCriteria: "Informe o critério e a fonte do percentual." });
   const ctx = await staffCtx("works.manage", "/gestao/obras");
   if (!ctx) return fail("Sem permissão.");
