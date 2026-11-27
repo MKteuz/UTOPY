@@ -32,7 +32,7 @@ const OFFSET_WIDE: Record<string, [number, number]> = {
 };
 const OFFSET_TALL: Record<string, [number, number]> = {
   "o-que-e": [0, -0.1], experiencia: [0, 0.22], servicos: [0, 0.22], protocolos: [0, 0.22], informacao: [0, 0.22],
-  participacao: [0, 0.22], confianca: [0, 0.22], final: [0, -0.16],
+  participacao: [0, 0.3], confianca: [0, 0.22], final: [0, -0.16],
 };
 
 export function Driver({ laptop, lid, phone }: {
