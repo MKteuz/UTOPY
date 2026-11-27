@@ -14,7 +14,7 @@ import { listMyInformationRequests } from "@/server/repositories/citizen";
 export default async function InformationRequestPage() {
   const guard = await requireCitizen("/cidadao/acesso-informacao");
   if (!guard.ok) return null;
-  const mine = await listMyInformationRequests();
+  const mine = await listMyInformationRequests(guard.viewer.userId);
   return (
     <>
       <PageIntro eyebrow="LAI / e-SIC" title="Acesso à informação" description="Peça informações públicas da administração. É um processo próprio, diferente de reclamações e de solicitações de serviço." />

@@ -16,7 +16,7 @@ const STATUS: Record<string, string> = { submitted: "Registrada", in_analysis: "
 export default async function OmbudsmanPage() {
   const guard = await requireCitizen("/cidadao/ouvidoria");
   if (!guard.ok) return null;
-  const mine = await listMyOmbudsmanReports();
+  const mine = await listMyOmbudsmanReports(guard.viewer.userId);
   return (
     <>
       <PageIntro eyebrow="Ouvidoria" title="Manifestação à ouvidoria" description="Reclamações, denúncias, sugestões e elogios sobre serviços públicos. Acesso restrito à equipe de ouvidoria." />

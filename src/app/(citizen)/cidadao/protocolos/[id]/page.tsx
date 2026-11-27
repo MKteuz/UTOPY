@@ -22,7 +22,7 @@ export default async function RequestDetailPage({ params, searchParams }: { para
   const guard = await requireCitizen(`/cidadao/protocolos/${id}`);
   if (!guard.ok) return null;
   const sp = await searchParams;
-  const res = await getMyRequest(id);
+  const res = await getMyRequest(guard.viewer.userId, id);
   if (res.state === "empty") notFound();
   if (res.state !== "ok") return <StateMessage kind={res.state} />;
   const r = res.data;

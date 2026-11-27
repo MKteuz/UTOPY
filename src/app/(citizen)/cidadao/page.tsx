@@ -15,7 +15,7 @@ export default async function CitizenHome({ searchParams }: { searchParams: Prom
   const guard = await requireCitizen("/cidadao");
   if (!guard.ok) return null;
   const sp = await searchParams;
-  const [requests, notifications, appointments] = await Promise.all([listMyRequests({ limit: 50 }), listMyNotifications(5), listMyAppointments()]);
+  const [requests, notifications, appointments] = await Promise.all([listMyRequests(guard.viewer.userId, { limit: 50 }), listMyNotifications(5), listMyAppointments(guard.viewer.userId)]);
   const open: DataState<number> = requests.state === "ok" ? { state: "ok", data: requests.data.filter((r) => isOpenStatus(r.status)).length } : requests.state === "empty" ? { state: "ok", data: 0 } : requests;
   const waiting: DataState<number> = requests.state === "ok" ? { state: "ok", data: requests.data.filter((r) => r.status === "waiting_citizen").length } : open;
   const upcoming = appointments.state === "ok" ? appointments.data.filter((a) => a.status === "booked" && a.appointment_slots && new Date(a.appointment_slots.starts_at) > new Date()) : [];

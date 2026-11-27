@@ -20,7 +20,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   const selected = services.state === "ok" ? services.data.find((s) => s.id === sp.servico) ?? services.data[0] : undefined;
   const [slots, mine] = await Promise.all([
     selected && z.uuid().safeParse(selected.id).success ? listOpenSlots(selected.id) : Promise.resolve(null),
-    listMyAppointments(),
+    listMyAppointments(guard.viewer.userId),
   ]);
   const byDay = new Map<string, NonNullable<typeof slots> extends { state: "ok"; data: infer D } ? D : never>();
   if (slots?.state === "ok") for (const s of slots.data) {

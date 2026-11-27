@@ -17,7 +17,7 @@ export default async function MyRequestsPage({ searchParams }: { searchParams: P
   if (!guard.ok) return null;
   const sp = await searchParams;
   const status = FILTERS.some(([k]) => k === sp.situacao) ? sp.situacao : "";
-  const rows = await listMyRequests({ status, limit: 100 });
+  const rows = await listMyRequests(guard.viewer.userId, { status, limit: 100 });
   return (
     <>
       <PageIntro title="Meus protocolos" description="Solicitações de serviço, problemas urbanos e pedidos de infraestrutura escolar." actions={<ButtonLink href="/cidadao/protocolos/novo" icon="plus">Nova solicitação</ButtonLink>} />
