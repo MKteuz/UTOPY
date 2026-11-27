@@ -20,7 +20,8 @@ function buildCsp(nonce: string) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' blob: data:${supabase ? ` ${supabase}` : ""}`,
+    // Mapa: somente os blocos do OpenStreetMap (atribuição exibida no próprio mapa).
+    `img-src 'self' blob: data: https://tile.openstreetmap.org${supabase ? ` ${supabase}` : ""}`,
     "font-src 'self'",
     `connect-src 'self'${supabase ? ` ${supabase} ${supabaseWs}` : ""}`,
     "object-src 'none'",

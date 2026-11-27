@@ -1,0 +1,62 @@
+/* Participação ampliada — mesmos tokens, raios e ritmo do restante do Utopy. */
+
+/* Resultado de enquete: barra horizontal com rótulo, percentual e votos */
+.poll-results { list-style: none; display: grid; gap: 12px; }
+.poll-result { display: grid; gap: 6px; }
+.poll-result-head { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-sm); }
+.poll-result-head strong { font-weight: 600; }
+.poll-result-head span { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.poll-bar { height: 10px; border-radius: var(--r-pill); background: var(--surface-sunken); overflow: hidden; }
+.poll-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--d-3) var(--ease-out); }
+.poll-result[data-mine="true"] .poll-bar > span { background: var(--accent, var(--primary)); box-shadow: inset 0 0 0 2px var(--primary); }
+.poll-result[data-leading="true"] .poll-result-head strong::after { content: " · mais votada"; color: var(--text-muted); font-weight: 400; }
+
+.poll-options { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.poll-options label {
+  display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding: 10px 14px;
+  border-radius: var(--r-sm); background: var(--surface-muted); cursor: pointer; font-size: var(--text-sm);
+  transition: background var(--d-1);
+}
+.poll-options label:hover { background: var(--surface-sunken); }
+.poll-options input { accent-color: var(--primary); width: 18px; height: 18px; flex: none; }
+.poll-options label:has(input:checked) { background: var(--surface-raised); box-shadow: inset 0 0 0 2px var(--primary); }
+
+.poll-card { display: grid; gap: 16px; align-content: start; }
+.poll-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--text-xs); color: var(--text-muted); }
+.poll-note { font-size: var(--text-xs); color: var(--text-muted); border-left: 3px solid var(--border-strong); padding-left: 10px; }
+
+/* Faixa de indicadores reais */
+.stat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; list-style: none; }
+
+/* Cartões de assuntos locais */
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; list-style: none; }
+.topic-card {
+  display: grid; gap: 12px; align-content: start; height: 100%; padding: 22px; border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit;
+  transition: transform var(--d-2) var(--ease-out), box-shadow var(--d-2);
+}
+.topic-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md, var(--shadow-sm)); }
+.topic-card h3 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 500; line-height: 1.3; }
+.topic-card p { font-size: var(--text-sm); color: var(--text-secondary); }
+.topic-card .topic-foot { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-xs); color: var(--text-muted); }
+.topic-body p + p { margin-top: 12px; }
+.topic-body { white-space: pre-line; line-height: 1.65; }
+
+.source-list { list-style: none; display: grid; gap: 10px; }
+.source-list a { font-weight: 600; overflow-wrap: anywhere; }
+
+/* Mapa */
+.map-frame { position: relative; min-height: 420px; height: 100%; border-radius: var(--r-md); overflow: hidden; background: var(--surface-sunken); }
+.map-frame .leaflet-container { position: absolute; inset: 0; font-family: var(--font-body); }
+.map-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--text-xs); color: var(--text-muted); list-style: none; }
+.map-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.map-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 2px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+.map-list { max-height: 560px; overflow: auto; }
+
+/* Compartilhar */
+.share-row { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .map-frame { min-height: 340px; }
+  .topic-card { padding: 18px; }
+}

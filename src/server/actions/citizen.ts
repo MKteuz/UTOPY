@@ -29,6 +29,7 @@ function dbError(e: { code?: string; message?: string } | null, fallback: string
   console.error("[utopy:action]", e.code, e.message);
   if (e.code === "42501") return "Você não tem permissão para esta operação.";
   if (e.code === "23505") return "Este registro já existe.";
+  if (e.code === "P0001" && e.message?.includes("limite")) return "Limite de envios atingido. Tente novamente mais tarde.";
   return fallback;
 }
 
@@ -195,6 +196,7 @@ export async function createProposalAction(_prev: FormState, formData: FormData)
   if (error) return fail(dbError(error, "Não foi possível publicar."));
   revalidatePath("/cidadao/participacao");
   revalidatePath("/participacao");
+  revalidatePath("/");
   return { status: "success", message: "Proposta publicada. Ela já aparece para a comunidade." };
 }
 
@@ -206,6 +208,9 @@ export async function toggleSupportAction(formData: FormData) {
   if (supported) await ctx.db.from("proposal_supports").delete().eq("proposal_id", id).eq("citizen_id", ctx.viewer.userId);
   else await ctx.db.from("proposal_supports").insert({ proposal_id: id, citizen_id: ctx.viewer.userId });
   revalidatePath("/cidadao/participacao");
+  revalidatePath("/participacao");
+  revalidatePath(`/participacao/${id}`);
+  revalidatePath("/");
 }
 
 export async function addCommentAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -219,6 +224,7 @@ export async function addCommentAction(_prev: FormState, formData: FormData): Pr
   });
   if (error) return fail(dbError(error, "Não foi possível comentar."));
   revalidatePath(`/cidadao/participacao/${parsed.data.proposalId}`);
+  revalidatePath(`/participacao/${parsed.data.proposalId}`);
   return { status: "success", message: "Comentário publicado." };
 }
 
@@ -253,8 +259,11 @@ export async function votePollAction(_prev: FormState, formData: FormData): Prom
   const ctx = await context("/cidadao/enquetes");
   if (!ctx) return fail("Sua conta não pode votar agora.");
   const { error } = await ctx.db.from("poll_votes").insert({ poll_id: poll.data, option_id: option.data, citizen_id: ctx.viewer.userId });
-  if (error) return fail(error.code === "23505" ? "Você já votou nesta enquete." : dbError(error, "A enquete não está aberta para votos."));
+  if (error) return fail(error.code === "23505" ? "Você já votou nesta enquete. Cada conta vota uma vez." : dbError(error, "A enquete não está aberta para votos."));
   revalidatePath("/cidadao/enquetes");
+  revalidatePath("/enquetes");
+  revalidatePath(`/enquetes/${poll.data}`);
+  revalidatePath("/");
   return { status: "success", message: "Voto registrado." };
 }
 

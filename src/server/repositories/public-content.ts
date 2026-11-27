@@ -7,7 +7,10 @@ export type WorkRow = {
   id: string; title: string; description: string; status: string; location_text: string | null; location_precision: string;
   latitude: number | null; longitude: number | null; progress_percent: number | null; progress_criteria: string | null; progress_source: string | null;
   started_on: string | null; expected_end_on: string | null; source_reference: string; updated_at: string; budget_reference: string | null;
+  category: string; reference_value: number | null; contracted_value: number | null; value_source: string | null;
+  process_reference: string | null; info_date: string | null; status_note: string | null;
 };
+const WORK_COLUMNS = "id, title, description, status, location_text, location_precision, latitude, longitude, progress_percent, progress_criteria, progress_source, started_on, expected_end_on, source_reference, updated_at, budget_reference, category, reference_value, contracted_value, value_source, process_reference, info_date, status_note";
 export type DocumentRow = { id: string; title: string; doc_type: string; origin: string; reference_date: string | null; storage_bucket: string | null; storage_path: string | null; external_url: string | null; updated_at: string };
 export type SchoolRow = { id: string; name: string; stages: string[]; address: string | null; public_phone: string | null; public_email: string | null; inep_code: string | null; source_reference: string; latitude: number | null; longitude: number | null };
 export type CalendarRow = { id: string; title: string; kind: string; starts_on: string; ends_on: string; notes: string | null; source_reference: string; school_id: string | null };
@@ -38,14 +41,14 @@ export const getPublishedNotice = (id: string) =>
 
 export const listPublishedWorks = (status?: string) =>
   runList<WorkRow>((db) => {
-    let q = db.from("works").select("id, title, description, status, location_text, location_precision, latitude, longitude, progress_percent, progress_criteria, progress_source, started_on, expected_end_on, source_reference, updated_at, budget_reference").eq("publication_status", "published");
+    let q = db.from("works").select(WORK_COLUMNS).eq("publication_status", "published");
     if (status) q = q.eq("status", status);
-    return q.order("updated_at", { ascending: false }).limit(60);
+    return q.order("info_date", { ascending: false, nullsFirst: false }).order("updated_at", { ascending: false }).limit(60);
   });
 
 export const getPublishedWork = (id: string) =>
-  runOne<WorkRow & { work_updates: { id: string; title: string; body: string; occurred_on: string; source_reference: string }[] }>((db) =>
-    db.from("works").select("id, title, description, status, location_text, location_precision, latitude, longitude, progress_percent, progress_criteria, progress_source, started_on, expected_end_on, source_reference, updated_at, budget_reference, work_updates(id, title, body, occurred_on, source_reference, publication_status)")
+  runOne<WorkRow & { work_updates: { id: string; title: string; body: string; occurred_on: string; source_reference: string }[]; work_links: { id: string; title: string; url: string; kind: string; position: number }[] }>((db) =>
+    db.from("works").select(`${WORK_COLUMNS}, work_updates(id, title, body, occurred_on, source_reference, publication_status), work_links(id, title, url, kind, position)`)
       .eq("id", id).eq("publication_status", "published").eq("work_updates.publication_status", "published").maybeSingle());
 
 export const listPublicDocuments = () =>

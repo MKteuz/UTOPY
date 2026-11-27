@@ -1,53 +1,66 @@
 import Link from "next/link";
 import { StateMessage } from "@/components/feedback/data-state";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { Tag } from "@/components/ui/tag";
-import { LOCATION_PRECISION_LABEL, type LocationPrecision } from "@/domain/requests";
-import { listPublicSchools, listPublishedWorks } from "@/server/repositories/public-content";
+import { MAP_KIND_COLOR as KIND_COLOR, MAP_KIND_LABEL } from "@/domain/themes";
+import { listMapPlaces } from "@/server/repositories/engagement";
+import { LeafletMap, type MapPoint } from "./leaflet-map";
 
-type Point = { id: string; kind: "Obra" | "Escola"; title: string; href: string; precision: string; place: string | null };
+const KIND_ICON: Record<string, IconName> = { school: "school", public_space: "pin", public_service: "building", work: "crane", issue: "alert", interest: "info" };
+const ORDER = ["work", "issue", "public_space", "public_service", "school", "interest"];
 
 /**
- * O protótipo usava uma cidade esquemática fictícia (coordenadas ~0,0). Ela foi REMOVIDA.
- * O mapa interativo só será ativado com base cartográfica verificada, licença e atribuição
- * (ver docs/pending-decisions.md). Até lá, a lista acessível é a forma de consulta.
+ * Pontos públicos com coordenada de origem conhecida (OpenStreetMap ou documento oficial).
+ * Nada de coordenadas inventadas e nunca a localização de cidadãos.
  */
 export async function MapSection() {
-  const [works, schools] = await Promise.all([listPublishedWorks(), listPublicSchools()]);
-  if (works.state === "not_configured") {
-    return <StateMessage kind="not_configured" title="Mapa não integrado">A base de dados e a fonte cartográfica ainda não foram configuradas. Não exibimos pontos ilustrativos.</StateMessage>;
+  const places = await listMapPlaces();
+  if (places.state === "not_configured") {
+    return <StateMessage kind="not_configured" title="Mapa não integrado">A base de dados ainda não foi configurada. Não exibimos pontos ilustrativos.</StateMessage>;
   }
-  const points: Point[] = [
-    ...(works.state === "ok" ? works.data.filter((w) => w.latitude !== null).map((w) => ({ id: w.id, kind: "Obra" as const, title: w.title, href: `/obras/${w.id}`, precision: w.location_precision, place: w.location_text })) : []),
-    ...(schools.state === "ok" ? schools.data.filter((s) => s.latitude !== null).map((s) => ({ id: s.id, kind: "Escola" as const, title: s.name, href: "/educacao", precision: "exact", place: s.address })) : []),
-  ];
+  if (places.state === "error" || places.state === "unavailable") return <StateMessage kind={places.state}>Não foi possível carregar os pontos do mapa.</StateMessage>;
+  const rows = places.state === "ok" ? places.data : [];
+  const hrefOf = (p: (typeof rows)[number]) => (p.work_id ? `/obras/${p.work_id}` : p.local_topics ? `/acontecendo/${p.local_topics.slug}` : p.kind === "school" ? "/educacao" : null);
+  const points: MapPoint[] = rows.map((p) => ({
+    id: p.id, name: p.name, kind: p.kind, kindLabel: MAP_KIND_LABEL[p.kind] ?? p.kind, lat: Number(p.latitude), lng: Number(p.longitude),
+    href: hrefOf(p), precision: p.location_precision, source: p.coordinates_source,
+  }));
+  const kinds = ORDER.filter((k) => rows.some((r) => r.kind === k));
+  const sorted = [...rows].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
+
   return (
-    <div className="grid-2">
-      <section className="panel stack" aria-labelledby="map-state">
-        <div className="state" data-kind="not_configured" style={{ minHeight: 320, alignContent: "center", justifyItems: "center", textAlign: "center" }}>
-          <span className="icon-circle icon-circle-lg"><Icon name="map" size="lg" /></span>
-          <h3 id="map-state">Mapa interativo desativado</h3>
-          <p>A base cartográfica oficial e as condições de uso (licença e atribuição) ainda não foram definidas. Use a lista de pontos ao lado — ela contém as mesmas informações.</p>
-        </div>
-      </section>
-      <section className="panel" aria-labelledby="pts">
-        <div className="panel-head"><div><h2 id="pts">Pontos com localização confirmada</h2><p>Obras publicadas e escolas com cadastro verificado.</p></div></div>
-        {points.length === 0 ? (
-          <StateMessage kind="empty" compact>Nenhum ponto público com localização confirmada.</StateMessage>
-        ) : (
-          <ul className="action-list">
-            {points.map((p) => (
-              <li key={`${p.kind}-${p.id}`}>
-                <Link className="action-row" href={p.href}>
-                  <span className="icon-circle"><Icon name={p.kind === "Obra" ? "crane" : "school"} /></span>
-                  <span><strong>{p.title}</strong><small>{p.place ?? "Endereço não informado"} · {LOCATION_PRECISION_LABEL[p.precision as LocationPrecision]}</small></span>
-                  <Tag plain>{p.kind}</Tag>
-                </Link>
-              </li>
-            ))}
+    <div className="stack">
+      <div className="grid-2">
+        <section className="panel stack-sm" aria-labelledby="map-title">
+          <div className="panel-head"><div><h2 id="map-title">Mapa da cidade</h2><p>Clique em um ponto para ver o resumo e abrir os detalhes.</p></div></div>
+          <div className="map-frame">{points.length ? <LeafletMap points={points} /> : <StateMessage kind="empty">Nenhum ponto publicado.</StateMessage>}</div>
+          <ul className="map-legend" aria-label="Legenda">
+            {kinds.map((k) => <li key={k}><span className="map-dot" style={{ background: KIND_COLOR[k] }} aria-hidden="true" />{MAP_KIND_LABEL[k]}</li>)}
+            <li><span className="map-dot" style={{ background: "#888", opacity: 0.6, width: 16, height: 16 }} aria-hidden="true" />Círculo maior: localização aproximada</li>
           </ul>
-        )}
-      </section>
+        </section>
+        <section className="panel" aria-labelledby="pts">
+          <div className="panel-head"><div><h2 id="pts">Pontos no mapa</h2><p>A mesma informação do mapa, em lista acessível.</p></div></div>
+          {sorted.length === 0 ? <StateMessage kind="empty" compact>Nenhum ponto público publicado.</StateMessage> : (
+            <ul className="action-list map-list">
+              {sorted.map((p) => {
+                const href = hrefOf(p);
+                const body = (
+                  <>
+                    <span className="icon-circle"><Icon name={KIND_ICON[p.kind] ?? "pin"} /></span>
+                    <span><strong>{p.name}</strong><small>{MAP_KIND_LABEL[p.kind]}{p.location_precision === "approximate" ? " · localização aproximada" : ""}{p.description ? ` · ${p.description}` : ""}</small></span>
+                    {href ? <Icon name="chevronRight" className="chev" /> : <Tag plain>{MAP_KIND_LABEL[p.kind]}</Tag>}
+                  </>
+                );
+                return <li key={p.id}>{href ? <Link className="action-row" href={href}>{body}</Link> : <div className="action-row">{body}</div>}</li>;
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+      <p className="text-xs muted">
+        Base cartográfica e coordenadas: © colaboradores do OpenStreetMap (licença ODbL). Cada ponto informa a origem da coordenada; quando o endereço exato não consta na base, o ponto é marcado como aproximado. A localização de cidadãos nunca é exibida.
+      </p>
     </div>
   );
 }

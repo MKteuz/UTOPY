@@ -5,7 +5,16 @@ import { Tag } from "@/components/ui/tag";
 import { ActionRow } from "@/components/data-display";
 import { DataView, stateLabel } from "@/components/feedback/data-state";
 import type { DataState } from "@/domain/status";
-import { formatDate } from "@/lib/formatting";
+import { formatDate, formatInteger } from "@/lib/formatting";
+import { StatTile } from "@/components/data-display";
+import { WORK_STATUS_LABEL, WORK_STATUS_TONE, formatBRL } from "@/features/works";
+import { PollCard } from "@/features/polls/poll-card";
+import { TopicGrid } from "@/features/local/topic-card";
+import { MAP_KIND_LABEL } from "@/domain/themes";
+import { getParticipant } from "@/server/auth/participant";
+import {
+  getParticipationStats, listFeaturedProposals, listLocalTopics, listMapPlaces, listMealIdeas, listMyVotes, listPolls, listRecentProposals,
+} from "@/server/repositories/engagement";
 import { isSupabaseConfigured } from "@/lib/env/public";
 import {
   getInstitutionalSettings, listDataSources, listPublicDocuments, listPublicInfo, listPublicSchools,
@@ -17,6 +26,17 @@ export default async function HomePage() {
     getInstitutionalSettings(), listPublishedNotices(3), listPublishedWorks(), listPublicDocuments(), listPublicSchools(),
     listPublicInfo("health"), listPublicInfo("transport"), listActiveCategories(), listDataSources(),
   ]);
+  const [topics, stats, polls, featured, recent, places, meals, who] = await Promise.all([
+    listLocalTopics({ limit: 6, featured: true }), getParticipationStats(), listPolls({ phase: "open" }), listFeaturedProposals(3),
+    listRecentProposals(3), listMapPlaces(), listMealIdeas(), getParticipant(),
+  ]);
+  const votes = who.userId ? await listMyVotes(who.userId) : null;
+  const mine = new Map(votes?.state === "ok" ? votes.data.map((v) => [v.poll_id, v.option_id]) : []);
+  const featuredPolls = polls.state === "ok" ? polls.data.filter((p) => p.is_featured).slice(0, 2) : [];
+  const issues = places.state === "ok" ? places.data.filter((p) => p.kind === "issue") : [];
+  const ideas = featured.state === "ok" ? featured.data : recent.state === "ok" ? recent.data : [];
+  const statOf = (k: "poll_participants" | "poll_votes" | "proposals" | "supports" | "comments" | "meal_supports") =>
+    stats.state === "ok" ? { state: "ok" as const, data: stats.data[k] } : stats;
   const authorized = settings.state === "ok" && settings.data.channel_authorized;
   const worksWithLocation: DataState<unknown[]> =
     works.state === "ok" ? (works.data.some((w) => w.latitude !== null) ? { state: "ok", data: works.data.filter((w) => w.latitude !== null) } : { state: "empty" }) : works;
@@ -72,6 +92,48 @@ export default async function HomePage() {
         </div>
       </section>
 
+
+      <section className="section" aria-labelledby="acontecendo-title" style={{ paddingTop: 0 }}>
+        <div className="wrap stack">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">São Lourenço da Serra</p>
+              <h2 id="acontecendo-title">O que está acontecendo em São Lourenço?</h2>
+              <p>Assuntos locais com fonte e data de verificação. Abra cada cartão para ver os documentos originais e as atualizações.</p>
+            </div>
+            <Link className="btn btn-outline" href="/acontecendo">Ver todos os assuntos</Link>
+          </div>
+          <DataView result={topics} empty="Nenhum assunto local publicado ainda.">
+            {(rows) => <TopicGrid topics={rows} />}
+          </DataView>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="participacao-title" style={{ paddingTop: 0 }}>
+        <div className="wrap stack">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Participação</p>
+              <h2 id="participacao-title">Enquetes em destaque</h2>
+              <p>Consultas comunitárias informais. Os números abaixo contam apenas participações registradas de fato.</p>
+            </div>
+            <Link className="btn btn-outline" href="/enquetes">Todas as enquetes</Link>
+          </div>
+          <ul className="stat-strip">
+            <li><StatTile label="Pessoas que já votaram em enquetes" icon="poll" result={statOf("poll_participants")} href="/enquetes" /></li>
+            <li><StatTile label="Votos registrados" icon="check" result={statOf("poll_votes")} href="/enquetes" /></li>
+            <li><StatTile label="Propostas publicadas" icon="bulb" result={statOf("proposals")} href="/participacao" /></li>
+            <li><StatTile label="Apoios a propostas" icon="heart" result={statOf("supports")} href="/participacao" /></li>
+            <li><StatTile label="Comentários publicados" icon="message" result={statOf("comments")} href="/participacao" /></li>
+          </ul>
+          {featuredPolls.length > 0 ? (
+            <div className="grid-2-even">
+              {featuredPolls.map((p) => <PollCard key={p.id} poll={p} mine={mine.get(p.id)} voter={who.state} detailHref={`/enquetes/${p.id}`} compact />)}
+            </div>
+          ) : <DataView result={polls.state === "ok" ? { state: "empty" as const } : polls} empty="Nenhuma enquete aberta no momento.">{() => null}</DataView>}
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="modulos-title" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="section-head">
@@ -101,6 +163,103 @@ export default async function HomePage() {
               );
             })}
           </ul>
+        </div>
+      </section>
+
+
+      <section className="section" aria-labelledby="obras-title" style={{ paddingTop: 0 }}>
+        <div className="wrap grid-2-even">
+          <div className="panel">
+            <div className="panel-head">
+              <div>
+                <h2 id="obras-title">Obras e melhorias em acompanhamento</h2>
+                <p>Situação conforme a última publicação oficial localizada.</p>
+              </div>
+              <Link className="btn btn-quiet btn-sm" href="/obras">Ver obras</Link>
+            </div>
+            <DataView result={works} compact empty="Nenhuma obra publicada.">
+              {(rows) => (
+                <ul className="divider-list">
+                  {rows.slice(0, 4).map((w) => (
+                    <li key={w.id} className="stack-sm">
+                      <span className="row-between"><Link className="link" href={`/obras/${w.id}`}>{w.title}</Link><Tag tone={WORK_STATUS_TONE[w.status]}>{WORK_STATUS_LABEL[w.status] ?? w.status}</Tag></span>
+                      <span className="text-xs muted">{w.location_text ?? "Local não informado"}{w.reference_value !== null ? ` · valor de referência ${formatBRL(w.reference_value)}` : ""}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </DataView>
+          </div>
+          <div className="panel">
+            <div className="panel-head">
+              <div>
+                <h2>Problemas urbanos que merecem atenção</h2>
+                <p>Situações registradas em documentos públicos ou na imprensa. Nenhuma localização de cidadão é exibida.</p>
+              </div>
+              <Link className="btn btn-quiet btn-sm" href="/mapa">Ver no mapa</Link>
+            </div>
+            {issues.length ? (
+              <ul className="divider-list">
+                {issues.map((p) => (
+                  <li key={p.id} className="stack-sm">
+                    {p.local_topics ? <Link className="link" href={`/acontecendo/${p.local_topics.slug}`}>{p.name}</Link> : <strong className="text-sm">{p.name}</strong>}
+                    <span className="text-xs muted">{MAP_KIND_LABEL[p.kind]}{p.description ? ` · ${p.description}` : ""}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <DataView result={places.state === "ok" ? { state: "empty" as const } : places} compact empty="Nenhum problema documentado publicado.">{() => null}</DataView>}
+            <p className="text-sm" style={{ marginTop: 14 }}><Link className="link" href="/cidadao/problemas">Relatar um problema urbano</Link></p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="sugestoes-title" style={{ paddingTop: 0 }}>
+        <div className="wrap grid-2-even">
+          <div className="panel">
+            <div className="panel-head">
+              <div>
+                <h2 id="sugestoes-title">Sugestões de moradores</h2>
+                <p>{featured.state === "ok" ? "Propostas com mais apoios e comentários." : "Propostas publicadas pela comunidade."}</p>
+              </div>
+              <Link className="btn btn-quiet btn-sm" href="/participacao">Ver propostas</Link>
+            </div>
+            {ideas.length ? (
+              <ul className="divider-list">
+                {ideas.map((p) => (
+                  <li key={p.id} className="stack-sm">
+                    <Link className="link" href={`/participacao/${p.id}`}>{p.title}</Link>
+                    <span className="text-xs muted">{p.topic_name} · {formatInteger(p.support_count)} {p.support_count === 1 ? "apoio" : "apoios"} · {formatInteger(p.comment_count)} {p.comment_count === 1 ? "comentário" : "comentários"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <DataView result={recent.state === "ok" || recent.state === "empty" ? { state: "empty" as const } : recent} compact
+                empty="Ainda não há propostas publicadas. A primeira pode ser a sua."
+                emptyAction={<Link className="btn btn-primary btn-sm" href="/cidadao/participacao">Publicar proposta</Link>}>{() => null}</DataView>
+            )}
+          </div>
+          <div className="panel">
+            <div className="panel-head">
+              <div>
+                <h2>Educação e alimentação escolar</h2>
+                <p>Escolas, comunicados e ideias da comunidade para as refeições.</p>
+              </div>
+              <Link className="btn btn-quiet btn-sm" href="/educacao">Ver educação</Link>
+            </div>
+            <DataView result={meals} compact empty="Nenhuma ideia publicada.">
+              {(rows) => (
+                <ul className="divider-list">
+                  {rows.slice(0, 4).map((m) => (
+                    <li key={m.id} className="row-between">
+                      <span className="text-sm">{m.title}</span>
+                      <span className="text-xs muted">{formatInteger(m.support_count)} {m.support_count === 1 ? "apoio" : "apoios"}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </DataView>
+            <p className="text-xs muted" style={{ marginTop: 14 }}>Sugestões comunitárias, sujeitas à avaliação de nutricionistas. Não são o cardápio oficial.</p>
+          </div>
         </div>
       </section>
 

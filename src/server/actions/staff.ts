@@ -192,7 +192,7 @@ export async function createSlotsAction(_p: FormState, fd: FormData): Promise<Fo
 
 // ── Obras ────────────────────────────────────────────────────────────
 const workSchema = z.object({
-  title: txt(5, 160), description: txt(10, 4000), departmentId: uuid, status: z.enum(["planned", "bidding", "in_progress", "paused", "completed", "cancelled"]),
+  title: txt(5, 160), description: txt(10, 4000), departmentId: uuid, status: z.enum(["planned", "bidding", "contracted", "in_progress", "paused", "completed", "cancelled"]),
   locationText: z.string().trim().max(200).optional(), sourceReference: txt(3, 300), budgetReference: z.string().trim().max(300).optional(),
   progressPercent: optionalInt(0, 100), progressCriteria: z.string().trim().max(300).optional(), progressSource: z.string().trim().max(300).optional(),
   publication: z.enum(["draft", "in_review", "published"]).default("draft"),
