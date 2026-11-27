@@ -117,12 +117,14 @@ export async function updateOmbudsmanAction(_p: FormState, fd: FormData): Promis
   if (!r.success) return fail("Revise os campos.", fieldErrors(r.error));
   const ctx = await staffCtx("ombudsman.handle", "/gestao/ouvidoria");
   if (!ctx) return fail("Sem permissão.");
-  const { error } = await ctx.db.from("ombudsman_reports").update({ status: r.data.status }).eq("id", r.data.reportId);
-  if (error) return fail(dbMsg(error, "Não foi possível atualizar."));
-  await ctx.db.from("ombudsman_events").insert({
+  // Histórico primeiro: se não puder ser gravado, a situação não muda sem registro.
+  const { error: eventError } = await ctx.db.from("ombudsman_events").insert({
     report_id: r.data.reportId, actor_id: ctx.viewer.userId, event_type: r.data.body ? (r.data.visible ? "answer" : "internal_note") : "status_changed",
     to_status: r.data.status, body: r.data.body || null, visible_to_reporter: r.data.visible === "true",
   });
+  if (eventError) return fail(dbMsg(eventError, "Não foi possível registrar o histórico."));
+  const { error } = await ctx.db.from("ombudsman_reports").update({ status: r.data.status }).eq("id", r.data.reportId);
+  if (error) return fail(dbMsg(error, "Não foi possível atualizar."));
   revalidatePath("/gestao/ouvidoria");
   return ok("Manifestação atualizada.");
 }
