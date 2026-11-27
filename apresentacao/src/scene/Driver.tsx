@@ -129,7 +129,7 @@ export function Driver({ laptop, lid, phone }: {
       n.set(0, 0, 1).applyQuaternion(q);
       const toCam = camera.position.clone().sub(v).normalize();
       const facing = n.dot(toCam);
-      const op = clamp((facing - 0.08) / 0.22) * clamp((devScale - 0.3) / 0.4);
+      const op = clamp((facing - 0.08) / 0.22) * clamp((devScale - 0.45) / 0.3);
       if (op <= 0.001) { el.style.opacity = "0"; el.style.visibility = "hidden"; return; }
       const hw = slot.sw / 2, hh = slot.sh / 2;
       const pts: number[] = [];
