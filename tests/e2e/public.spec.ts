@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PUBLIC = ["/", "/servicos", "/avisos", "/obras", "/educacao", "/transparencia", "/mapa", "/saude", "/transporte", "/participacao",
+const PUBLIC = ["/", "/servicos", "/avisos", "/obras", "/educacao", "/transparencia", "/mapa", "/saude", "/transporte", "/participacao", "/enquetes", "/enquetes?situacao=encerradas", "/acontecendo",
   "/como-funciona", "/privacidade", "/termos", "/acessibilidade", "/contato", "/perguntas-frequentes", "/entrar", "/cadastro", "/recuperar-senha"];
 
 for (const path of PUBLIC) {

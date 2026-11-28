@@ -43,7 +43,7 @@ begin
   values ('Qual deveria ser a prioridade para reduzir os problemas de alagamento na região do Bairro dos Pratas?',
           'Enchentes nos Pratas',
           'Em 2021 vereadores pediram à Prefeitura estudos sobre enchentes constantes na Rua Aparício Prata Mendes (Indicação nº 0190/2021). Em janeiro de 2024, a imprensa regional registrou famílias atingidas no Bairro dos Pratas, Paiol do Meio e Centro. Veja as fontes em "O que está acontecendo em São Lourenço?".',
-          'infraestrutura', 'published', timestamptz '2026-11-28 00:00-03', timestamptz '2027-02-28 23:59-03', true, true)
+          'infraestrutura', 'published', timestamptz '2026-11-27 16:00-03', timestamptz '2027-02-28 23:59-03', true, true)
   returning id into p1;
   insert into public.poll_options (poll_id, label, position) values
     (p1, 'Melhorias no sistema de drenagem', 0),
@@ -56,7 +56,7 @@ begin
   values ('O que você considera mais importante na melhoria da Praça 10 de Agosto?',
           'Praça 10 de Agosto',
           'A Prefeitura publicou a Concorrência Eletrônica nº 02/2026 (Processo Administrativo nº 1531/2026) para a Reforma da Praça 10 de Agosto – Etapa 01, com valor referencial de R$ 592.807,46. Esta enquete não interfere no projeto licitado: é uma consulta informal sobre prioridades.',
-          'lazer', 'published', timestamptz '2026-11-28 00:00-03', timestamptz '2027-02-28 23:59-03', true, true)
+          'lazer', 'published', timestamptz '2026-11-27 16:00-03', timestamptz '2027-02-28 23:59-03', true, true)
   returning id into p2;
   insert into public.poll_options (poll_id, label, position) values
     (p2, 'Mais iluminação e segurança', 0),
@@ -69,7 +69,7 @@ begin
   values ('O que você gostaria de ver mais valorizado nas refeições das escolas municipais?',
           'Alimentação escolar',
           'O cardápio escolar é definido por nutricionistas, de acordo com as necessidades de cada faixa etária. A Prefeitura publicou a Chamada Pública nº 01/2026 para comprar alimentos da agricultura familiar para o PNAE. As respostas são opinião da comunidade, não cardápio oficial.',
-          'alimentacao_escolar', 'published', timestamptz '2026-11-28 00:00-03', timestamptz '2027-02-28 23:59-03', true, true)
+          'alimentacao_escolar', 'published', timestamptz '2026-11-27 16:00-03', timestamptz '2027-02-28 23:59-03', true, true)
   returning id into p3;
   insert into public.poll_options (poll_id, label, position) values
     (p3, 'Mais frutas da estação', 0),
@@ -82,7 +82,7 @@ begin
   values ('Qual área merece receber mais atenção nos próximos projetos municipais?',
           'Prioridades da cidade',
           'Consulta comunitária informal, sem valor estatístico. Para participar de decisões oficiais sobre orçamento, acompanhe as audiências públicas divulgadas pela Prefeitura.',
-          'geral', 'published', timestamptz '2026-11-28 00:00-03', timestamptz '2027-02-28 23:59-03', true, false)
+          'geral', 'published', timestamptz '2026-11-27 16:00-03', timestamptz '2027-02-28 23:59-03', true, false)
   returning id into p4;
   insert into public.poll_options (poll_id, label, position) values
     (p4, 'Educação', 0), (p4, 'Infraestrutura', 1), (p4, 'Saúde', 2),

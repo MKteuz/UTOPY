@@ -60,3 +60,6 @@
   .map-frame { min-height: 340px; }
   .topic-card { padding: 18px; }
 }
+
+/* Filtros com muitas opções: os itens não encolhem (o controle rola na horizontal, como já previsto). */
+.segmented > a, .segmented > button { flex-shrink: 0; }
